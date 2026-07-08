@@ -1,4 +1,6 @@
-export const problems = [
+import type { Problem } from "../types";
+
+export const problems: Problem[] = [
   {
     id: 1,
     title: "Two Sum",
