@@ -1,5 +1,10 @@
 import { problems } from "../../lib/problems";
 
+interface Props {
+  search: string;
+  difficulty: string;
+}
+
 const difficultyColor = {
   Easy: "bg-green-100 text-green-700",
   Medium: "bg-yellow-100 text-yellow-700",
@@ -12,7 +17,22 @@ const statusColor = {
   Todo: "bg-slate-200 text-slate-700",
 };
 
-export default function PracticeTable() {
+export default function PracticeTable({
+  search,
+  difficulty,
+}: Props) {
+  const filtered = problems.filter((problem) => {
+    const matchesSearch = problem.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchesDifficulty =
+      difficulty === "All" ||
+      problem.difficulty === difficulty;
+
+    return matchesSearch && matchesDifficulty;
+  });
+
   return (
     <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
       <table className="w-full">
@@ -26,11 +46,8 @@ export default function PracticeTable() {
         </thead>
 
         <tbody>
-          {problems.map((problem) => (
-            <tr
-              key={problem.id}
-              className="border-t hover:bg-slate-50"
-            >
+          {filtered.map((problem) => (
+            <tr key={problem.id} className="border-t hover:bg-slate-50">
               <td className="px-5 py-4">{problem.title}</td>
 
               <td className="px-5 py-4">{problem.topic}</td>
