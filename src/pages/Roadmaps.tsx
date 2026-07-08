@@ -1,13 +1,26 @@
+import PageHeader from "../components/ui/PageHeader";
+import RoadmapCard from "../components/ui/RoadmapCard";
+import { roadmaps } from "../lib/roadmaps";
+
 export default function Roadmaps() {
   return (
     <div>
-      <h1 className="text-3xl font-bold">
-        Roadmaps
-      </h1>
+      <PageHeader
+        title="Roadmaps"
+        subtitle="Master DSA topic by topic."
+      />
 
-      <p className="mt-3 text-slate-500">
-        Structured learning paths will appear here.
-      </p>
+      <div className="grid grid-cols-3 gap-6">
+        {roadmaps.map((roadmap) => (
+          <RoadmapCard
+            key={roadmap.title}
+            title={roadmap.title}
+            progress={roadmap.progress}
+            problems={roadmap.problems}
+            color={roadmap.color}
+          />
+        ))}
+      </div>
     </div>
   );
 }
