@@ -1,13 +1,15 @@
+import PageHeader from "../components/ui/PageHeader";
+import PracticeTable from "../components/ui/PracticeTable";
+
 export default function Practice() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold">
-        Practice
-      </h1>
+    <div className="space-y-8">
+      <PageHeader
+        title="Practice"
+        subtitle="Track and manage your coding problems."
+      />
 
-      <p className="mt-3 text-slate-500">
-        Solve coding problems and track progress.
-      </p>
+      <PracticeTable />
     </div>
   );
 }
