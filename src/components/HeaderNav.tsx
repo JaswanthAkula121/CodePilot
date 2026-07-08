@@ -10,7 +10,6 @@ export default function HeaderNav() {
   const location = useLocation();
   const currentPath = location.pathname;
 
-  /* ---------- helpers ---------- */
   const NavBtn = ({
     path,
     label,
@@ -27,7 +26,7 @@ export default function HeaderNav() {
       type="button"
       onClick={() => navigate(path)}
       className={clsx(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium',
+        'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-colors',
         isActive
           ? 'bg-background text-foreground shadow'
           : 'text-muted-foreground hover:text-foreground',
@@ -39,18 +38,22 @@ export default function HeaderNav() {
     </button>
   );
 
-  /* ---------- render ---------- */
   return (
     <nav className="border-b bg-card" data-tour="header-nav">
       <div className="max-w-6xl mx-auto flex h-16 items-center px-4 sm:px-6">
         {/* Logo */}
-        <div className="flex items-center">
-          <h1 className="text-lg font-semibold">LeetTracker</h1>
+        <div
+          className="flex items-center cursor-pointer"
+          onClick={() => navigate('/dashboard')}
+        >
+          <h1 className="text-xl font-bold tracking-tight">
+            CodePilot
+          </h1>
         </div>
 
         {/* Right-side controls */}
         <div className="ml-auto flex items-center gap-4">
-          {/* View selector */}
+          {/* Navigation */}
           <div className="hidden sm:inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1">
             <NavBtn
               path="/dashboard"
@@ -58,9 +61,10 @@ export default function HeaderNav() {
               className="dashboard-nav"
               isActive={currentPath === '/dashboard' || currentPath === '/'}
             />
+
             <NavBtn
               path="/solve-history"
-              label="Solve History"
+              label="Practice History"
               className="solve-history-nav"
               data-tour="nav-history"
               isActive={currentPath.startsWith('/solve-history')}
@@ -68,6 +72,7 @@ export default function HeaderNav() {
           </div>
 
           <ThemeToggle />
+
           <Button
             variant="ghost"
             onClick={() => window.dispatchEvent(new CustomEvent('leet:replay-tour'))}
@@ -77,7 +82,10 @@ export default function HeaderNav() {
             Help
           </Button>
 
-          <Button variant="ghost" onClick={() => signOut({ skipConfirm: false })}>
+          <Button
+            variant="ghost"
+            onClick={() => signOut({ skipConfirm: false })}
+          >
             Sign Out
           </Button>
         </div>

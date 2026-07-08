@@ -8,7 +8,7 @@ import { CategoryRecommendation } from '@/types/recommendation';
 import { db } from '@/storage/db';
 import { trackSyncCompleted } from '@/utils/analytics';
 import { triggerManualSync, SOLVES_UPDATED_EVENT } from '@/domain/extensionPoller';
-
+import DashboardHero from '@/features/dashboard/components/DashboardHero';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ProgressBar } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { useTimeAgo } from '@/hooks/useTimeAgo';
 import ProblemCards from './ProblemCards';
 import type { Category } from '@/types/types';
-
+import RoadmapSection from '@/features/roadmaps/components/RoadmapSection';
 export const RANDOM_TAG: Category = 'Random';
 const initialSuggestions = {} as Record<Category, CategoryRecommendation>;
 
@@ -97,9 +97,9 @@ export default function Dashboard({ username }: DashboardProps) {
       const rec =
         tag === RANDOM_TAG
           ? await getRandomSuggestions(
-              progress.map((p) => p.tag),
-              5,
-            )
+            progress.map((p) => p.tag),
+            5,
+          )
           : await getCategorySuggestions(tag, 5);
       setSuggestions((s) => ({ ...s, [tag]: rec }));
     }
@@ -153,69 +153,14 @@ export default function Dashboard({ username }: DashboardProps) {
       )}
 
       {/* ───────── Main Content ───────── */}
+      {/* ───────── Main Content ───────── */}
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-        {/* Header */}
-        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h2 className="text-3xl font-bold">Hello, {username}!</h2>
-            <p className="text-muted-foreground">Your category progress</p>
-            <p className="text-xs text-muted-foreground">Last synced: {timeAgo}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* Profile controls wrapper */}
-            <div className="flex items-center gap-2" data-tour="profile-controls">
-              {/* Profile selector */}
-              <div className="relative" ref={profileDropdownRef}>
-                <Button
-                  variant="outline"
-                  onClick={() => setProfileOpen((o) => !o)}
-                  className="px-3 py-2"
-                  aria-expanded={profileOpen}
-                  aria-haspopup="listbox"
-                >
-                  Profile:{' '}
-                  {profiles.find((p) => p.id === activeProfileId)?.name ?? 'Select profile'}
-                </Button>
-                {profileOpen && (
-                  <div
-                    className="absolute right-0 z-20 mt-1 w-44 max-h-60 overflow-y-auto rounded-md border bg-card shadow"
-                    role="listbox"
-                    aria-label="Profile selection"
-                  >
-                    {profiles.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handleSelectProfile(p.id)}
-                        className={`block w-full text-left px-3 py-1.5 text-sm ${
-                          p.id === activeProfileId ? 'bg-muted font-medium' : 'hover:bg-muted'
-                        }`}
-                        role="option"
-                        aria-selected={p.id === activeProfileId}
-                      >
-                        {p.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
 
-              {/* Manage Profiles */}
-              <Button variant="outline" onClick={() => setProfileManagerOpen(true)}>
-                Manage Profiles
-              </Button>
-            </div>
-            {/* Sync button */}
-            <Button
-              onClick={handleSync}
-              disabled={syncing}
-              className="flex items-center gap-2 sync-now-btn"
-            >
-              <RefreshCcw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
-              {syncing ? 'Syncing…' : 'Sync Now'}
-            </Button>
-          </div>
-        </header>
+        {/* NEW */}
+        <RoadmapSection />
+
+        {/* Header */}
+        <DashboardHero username={username} />
 
         {/* Category list */}
         <Card className="progress-score-card">
@@ -235,9 +180,8 @@ export default function Dashboard({ username }: DashboardProps) {
                   <div className="flex flex-col sm:flex-row sm:items-center w-full gap-2">
                     <div className="w-[180px] flex items-center gap-2 pl-1 whitespace-normal break-words">
                       <ChevronDown
-                        className={`h-4 w-4 flex-shrink-0 transition-transform duration-200 ${
-                          open === RANDOM_TAG ? 'rotate-180' : 'rotate-0'
-                        }`}
+                        className={`h-4 w-4 flex-shrink-0 transition-transform duration-200 ${open === RANDOM_TAG ? 'rotate-180' : 'rotate-0'
+                          }`}
                       />
                       <span>{RANDOM_TAG}</span>
                     </div>
@@ -293,9 +237,8 @@ export default function Dashboard({ username }: DashboardProps) {
                         {/* Category name – fixed width so bars align */}
                         <div className="w-[180px] flex items-center gap-2 pl-1 whitespace-normal break-words">
                           <ChevronDown
-                            className={`h-4 w-4 flex-shrink-0 transition-transform duration-200 ${
-                              isOpen ? 'rotate-180' : 'rotate-0'
-                            }`}
+                            className={`h-4 w-4 flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : 'rotate-0'
+                              }`}
                           />
                           <span>{cat.tag}</span>
                         </div>

@@ -10,6 +10,7 @@ import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow';
 import { useTutorial } from '@/tutorial/TutorialContext';
 import { buildSteps } from '@/tutorial/steps';
 import { db } from '@/storage/db';
+import DashboardPage from '@/pages/DashboardPage';
 import {
   getTutorialSeen,
   markTutorialSeen,
@@ -237,7 +238,7 @@ function App() {
       />
       {/* We use manual display toggling to preserve state/prevent re-renders when switching tabs */}
       <div style={{ display: isDashboard ? 'block' : 'none' }}>
-        <Dashboard username={username} />
+        <DashboardPage />
       </div>
       <div style={{ display: isHistory ? 'block' : 'none' }}>
         <SolveHistory activeSolveId={solveId} />
