@@ -84,3 +84,15 @@ export async function loginUser({
     token,
   };
 }
+
+export async function getProblemById(
+  id: string,
+  userId: string
+) {
+  return prisma.problem.findFirst({
+    where: {
+      id,
+      userId,
+    },
+  });
+}
