@@ -21,7 +21,7 @@ const menuItems = [
 
 export default function Sidebar() {
   return (
-    <aside className="w-64 min-h-screen bg-slate-900 text-white flex flex-col">
+    <aside className="w-full md:w-64 md:min-h-screen md:shrink-0 bg-slate-900 text-white flex flex-col">
       <div className="px-6 py-6 border-b border-slate-800">
         <h1 className="text-2xl font-bold">CodePilot</h1>
         <p className="text-sm text-slate-400">
@@ -29,7 +29,7 @@ export default function Sidebar() {
         </p>
       </div>
 
-      <nav className="flex-1 p-4 space-y-2">
+      <nav className="flex flex-wrap gap-1 p-4 md:block md:flex-1 md:space-y-2">
         {menuItems.map((item) => {
           const Icon = item.icon;
 

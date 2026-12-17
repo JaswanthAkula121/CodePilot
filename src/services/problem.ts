@@ -1,25 +1,31 @@
 import { apiFetch } from "./api";
 
-export function getProblems() {
-  return apiFetch("/problems");
+export type Difficulty = "Easy" | "Medium" | "Hard";
+export type PracticeStatus = "Todo" | "Attempted" | "Solved";
+
+export interface ProblemInput {
+  title: string;
+  platform: string;
+  difficulty: Difficulty;
+  tags: string[];
 }
 
-export function createProblem(data: unknown) {
-  return apiFetch("/problems", {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
+export interface SavedProblem extends ProblemInput {
+  id: string;
+  status: string;
 }
 
-export function updateProblem(id: string, data: unknown) {
-  return apiFetch(`/problems/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(data),
-  });
+export function getProblems(signal?: AbortSignal) {
+  return apiFetch<SavedProblem[]>("/problems", { signal });
 }
 
-export function deleteProblem(id: string) {
-  return apiFetch(`/problems/${id}`, {
-    method: "DELETE",
+export function createProblem(data: ProblemInput) {
+  return apiFetch<SavedProblem>("/problems", { method: "POST", body: JSON.stringify(data) });
+}
+
+export function updateProblem(id: string, status: PracticeStatus) {
+  return apiFetch<{ status: PracticeStatus }>("/problems/" + encodeURIComponent(id), {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
   });
 }

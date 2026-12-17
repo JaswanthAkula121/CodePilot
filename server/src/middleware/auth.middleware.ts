@@ -5,43 +5,18 @@ export interface AuthRequest extends Request {
   userId?: string;
 }
 
-export function authenticate(
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction
-) {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({
-      success: false,
-      message: "Authorization token missing",
-    });
-  }
-
-  const token = authHeader.split(" ")[1];
-  console.log("Auth Header:", authHeader);
-console.log("Token:", token);
-
-  if (!token) {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid authorization header",
-    });
-  }
+export function authenticate(req: AuthRequest, res: Response, next: NextFunction) {
+  const match = req.get("authorization")?.match(/^Bearer\s+(\S+)$/i);
+  if (!match) return res.status(401).json({ message: "Sign in to continue." });
 
   try {
-    const payload = verifyToken(token) as { userId: string };
-
+    const payload = verifyToken(match[1]);
+    if (typeof payload === "string" || typeof payload.userId !== "string" || !payload.userId) {
+      return res.status(401).json({ message: "Invalid session." });
+    }
     req.userId = payload.userId;
-
     next();
-  } catch (error) {
-  console.error("JWT ERROR:", error);
-
-  return res.status(401).json({
-    success: false,
-    message: "Invalid or expired token",
-  });
-}
+  } catch {
+    return res.status(401).json({ message: "Invalid or expired session." });
+  }
 }

@@ -1,7 +1,7 @@
 import { apiFetch } from "./api";
 
 export function login(email: string, password: string) {
-  return apiFetch("/auth/login", {
+  return apiFetch<{ token: string }>("/auth/login", {
     method: "POST",
     body: JSON.stringify({
       email,
@@ -15,7 +15,7 @@ export function register(
   email: string,
   password: string
 ) {
-  return apiFetch("/auth/register", {
+  return apiFetch<{ token: string }>("/auth/register", {
     method: "POST",
     body: JSON.stringify({
       name,

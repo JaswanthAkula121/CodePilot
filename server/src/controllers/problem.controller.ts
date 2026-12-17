@@ -1,170 +1,52 @@
 import { Response } from "express";
-import { updateProblem } from "../services/problem.service";
 import { AuthRequest } from "../middleware/auth.middleware";
-import { deleteProblem } from "../services/problem.service";
-import {
-  createProblem,
-  getProblems,
-  getProblemById,
-} from "../services/problem.service";
+import { createProblem, deleteProblem, getProblemById, getProblems, updateProblem } from "../services/problem.service";
 
-export async function create(
-  req: AuthRequest,
-  res: Response
-) {
-  try {
-    const problem = await createProblem(
-      req.userId!,
-      req.body
-    );
+const statuses = ["Todo", "Attempted", "Solved"];
+const difficulties = ["Easy", "Medium", "Hard"];
 
-    return res.status(201).json(problem);
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to create problem",
-    });
+export async function create(req: AuthRequest, res: Response) {
+  const { title, platform, difficulty, status = "Todo", tags = [], notes } = req.body ?? {};
+  if (typeof title !== "string" || !title.trim() || title.length > 160 ||
+      typeof platform !== "string" || !platform.trim() || platform.length > 80 ||
+      !difficulties.includes(difficulty) || !statuses.includes(status) ||
+      !Array.isArray(tags) || tags.length > 20 ||
+      !tags.every((tag: unknown) => typeof tag === "string" && tag.length <= 60) ||
+      (notes !== undefined && (typeof notes !== "string" || notes.length > 5000))) {
+    return res.status(400).json({ message: "Enter a valid title, platform, and difficulty." });
   }
+  const problem = await createProblem(req.userId!, {
+    title: title.trim(), platform: platform.trim(), difficulty, status,
+    tags: [...new Set(tags.map((tag: string) => tag.trim()).filter(Boolean))], notes,
+  });
+  return res.status(201).json(problem);
 }
 
-export async function getAll(
-  req: AuthRequest,
-  res: Response
-) {
-  try {
-    const problems = await getProblems(req.userId!);
-
-    return res.json(problems);
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch problems",
-    });
-  }
+export async function getAll(req: AuthRequest, res: Response) {
+  return res.json(await getProblems(req.userId!));
 }
 
-export async function getById(
-  req: AuthRequest,
-  res: Response
-) {
-  try {
-    const idParam = Array.isArray(req.params.id)
-      ? req.params.id[0]
-      : req.params.id;
-
-    if (!idParam) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid problem id",
-      });
-    }
-
-    const problem = await getProblemById(
-      idParam,
-      req.userId!
-    );
-
-    if (!problem) {
-      return res.status(404).json({
-        success: false,
-        message: "Problem not found",
-      });
-    }
-
-    return res.json(problem);
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-        success: false,
-        message: "Failed to fetch problem",
-    });
-  }
+function getId(req: AuthRequest) {
+  return typeof req.params.id === "string" ? req.params.id : "";
 }
-export async function update(
-  req: AuthRequest,
-  res: Response
-) {
-  try {
-    const idParam = Array.isArray(req.params.id)
-      ? req.params.id[0]
-      : req.params.id;
 
-    if (!idParam) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid problem id",
-      });
-    }
-
-    const result = await updateProblem(
-      idParam,
-      req.userId!,
-      req.body
-    );
-
-    if (result.count === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Problem not found",
-      });
-    }
-
-    return res.json({
-      success: true,
-      message: "Problem updated",
-    });
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to update problem",
-    });
-  }
+export async function getById(req: AuthRequest, res: Response) {
+  const problem = await getProblemById(getId(req), req.userId!);
+  return problem ? res.json(problem) : res.status(404).json({ message: "Problem not found." });
 }
-export async function remove(
-  req: AuthRequest,
-  res: Response
-) {
-  try {
-    const idParam = Array.isArray(req.params.id)
-      ? req.params.id[0]
-      : req.params.id;
 
-    if (!idParam) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid problem id",
-      });
-    }
-
-    const result = await deleteProblem(
-      idParam,
-      req.userId!
-    );
-
-    if (result.count === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Problem not found",
-      });
-    }
-
-    return res.json({
-      success: true,
-      message: "Problem deleted",
-    });
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to delete problem",
-    });
+export async function update(req: AuthRequest, res: Response) {
+  const { status } = req.body ?? {};
+  if (!statuses.includes(status)) {
+    return res.status(400).json({ message: "Choose Todo, Attempted, or Solved." });
   }
+  const result = await updateProblem(getId(req), req.userId!, { status });
+  return result.count
+    ? res.json({ success: true, status })
+    : res.status(404).json({ message: "Problem not found." });
+}
+
+export async function remove(req: AuthRequest, res: Response) {
+  const result = await deleteProblem(getId(req), req.userId!);
+  return result.count ? res.status(204).end() : res.status(404).json({ message: "Problem not found." });
 }
