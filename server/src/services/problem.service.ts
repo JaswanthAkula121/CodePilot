@@ -47,7 +47,7 @@ export async function getProblemById(
 export async function updateProblem(
   id: string,
   userId: string,
-  data: CreateProblemInput
+  data: Pick<CreateProblemInput, "status">
 ) {
   return prisma.problem.updateMany({
     where: {

@@ -2,6 +2,8 @@ import prisma from "../config/prisma";
 import { hashPassword, comparePassword } from "../utils/hash";
 import { generateToken } from "../utils/jwt";
 
+export class AccountError extends Error {}
+
 interface RegisterInput {
   name: string;
   email: string;
@@ -25,7 +27,7 @@ export async function registerUser({
   });
 
   if (existingUser) {
-    throw new Error("User already exists");
+    throw new AccountError("User already exists");
   }
 
   const hashedPassword = await hashPassword(password);
@@ -61,7 +63,7 @@ export async function loginUser({
   });
 
   if (!user) {
-    throw new Error("Invalid email or password");
+    throw new AccountError("Invalid email or password");
   }
 
   const isValid = await comparePassword(
@@ -70,7 +72,7 @@ export async function loginUser({
   );
 
   if (!isValid) {
-    throw new Error("Invalid email or password");
+    throw new AccountError("Invalid email or password");
   }
 
   const token = generateToken(user.id);
@@ -83,16 +85,4 @@ export async function loginUser({
     },
     token,
   };
-}
-
-export async function getProblemById(
-  id: string,
-  userId: string
-) {
-  return prisma.problem.findFirst({
-    where: {
-      id,
-      userId,
-    },
-  });
 }
